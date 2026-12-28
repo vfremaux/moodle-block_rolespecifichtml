@@ -1,5 +1,9 @@
 <?php
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
 $string['rolespecifichtml:addinstance'] = 'Peut ajouter une instance';
 
 $string['blockname'] = 'HTML (par rôle)';

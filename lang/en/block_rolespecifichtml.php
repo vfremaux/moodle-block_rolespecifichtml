@@ -14,27 +14,32 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+/**
+ * Language strings of the block_rolespecifichtml plugin.
+ *
+ * @package block_rolespecifichtml
+ * @copyright  2003 onwards Eloy Lafuente (stronk7) {@link http://stronk7.com}
+ * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
-$string['rolespecifichtml:addinstance'] = 'Can add an instance';
-
-// Privacy.
-$string['privacy:metadata'] = 'The Role Specific HTML Block does not directly store any personal data about any user.';
-
 $string['blockname'] = 'HTML (per role)';
-$string['pluginname'] = 'HTML (per role)';
-$string['newhtmlblock'] = 'New Role Html Block';
-$string['leaveblanktohide'] = 'Leave blank to hide';
-$string['configtitle'] = 'Visible title of the block';
 $string['configcontent'] = 'Block content for role : {$a}';
 $string['configcontentforall'] = 'Block content for all roles';
 $string['configcontext'] = 'Context to check';
 $string['configdisplay'] = 'Display';
+$string['configtitle'] = 'Visible title of the block';
+$string['context'] = 'Context scope for roles';
+$string['context_help'] = 'If you change this context, please register context change and edit back the block configuration to have role list updated.';
+$string['course'] = 'Course (current) context';
+$string['leaveblanktohide'] = 'Leave blank to hide';
+$string['newhtmlblock'] = 'New Role Html Block';
+$string['pluginname'] = 'HTML (per role)';
+$string['privacy:metadata'] = 'The Role Specific HTML Block does not directly store any personal data about any user.';
+$string['rolespecifichtml:addinstance'] = 'Can add an instance';
 $string['showallmatches'] = 'All matching roles';
 $string['showhighest'] = 'Highest role message only';
 $string['system'] = 'System context';
-$string['course'] = 'Course (current) context';
-$string['context'] = 'Context scope for roles';
-$string['context_help'] = 'If you change this context, please register context change and edit back the block configuration to have role list updated.';

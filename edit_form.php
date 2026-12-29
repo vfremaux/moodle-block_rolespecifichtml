@@ -17,20 +17,31 @@
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
 
 /**
+ * Block instance edition form of the block_rolespecifichtml plugin.
+ *
  * @package   block_rolespecifichtml
- * @category  blocks
  * @author    Valery Fremaux (valery.fremaux@gmail.com)
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @copyright  2003 onwards Eloy Lafuente (stronk7) {@link http://stronk7.com}
  */
 
+/**
+ * Block rolespecifichtml edit form class.
+ */
 class block_rolespecifichtml_edit_form extends block_edit_form {
 
-    var $context;
+    /** @var object The context of the roles. */
+    public $context;
 
+    /**
+     * Specific definition.
+     * @param mixed $mform
+     */
     protected function specific_definition($mform) {
-        global $COURSE, $DB;
+        global $COURSE;
 
         // Fields for editing HTML block title and contents.
         $mform->addElement('header', 'configheader', get_string('blocksettings', 'block'));
@@ -50,40 +61,30 @@ class block_rolespecifichtml_edit_form extends block_edit_form {
         $mform->addElement('select', 'config_display', get_string('configdisplay', 'block_rolespecifichtml'), $displayopts);
         $mform->setDefault('config_display', 'highest');
 
-        $editoroptions = array('maxfiles' => EDITOR_UNLIMITED_FILES, 'noclean' => true, 'context' => $this->block->context);
-        $mform->addElement('editor', 'config_text_all', get_string('configcontentforall', 'block_rolespecifichtml'), null, $editoroptions);
-        $mform->setType('config_text_all', PARAM_RAW); // XSS is prevented when printing the block contents and serving files
+        $editoroptions = ['maxfiles' => EDITOR_UNLIMITED_FILES, 'noclean' => true, 'context' => $this->block->context];
+        $label = get_string('configcontentforall', 'block_rolespecifichtml');
+        $mform->addElement('editor', 'config_text_all', $label, null, $editoroptions);
+        $mform->setType('config_text_all', PARAM_RAW); // XSS is prevented when printing the block contents and serving files.
 
         // TODO : restrict to endorsable roles...
-        // TODO program roles available on context
+        // TODO program roles available on context.
 
         if (empty($this->context)) {
             $this->context = context_course::instance($COURSE->id);
         }
 
-        /*
-        $sql = "
-            SELECT DISTINCT
-                r.*
-            FROM
-                {role} r,
-                {role_context_levels} rcl
-            WHERE
-                r.id = rcl.roleid AND
-                contextlevel = $this->contextlevel
-        ";
-        $roles = $DB->get_records_sql($sql);
-        */
         $contextroles = get_roles_for_contextlevels($this->context->contextlevel);
         $roles = role_fix_names(get_all_roles(), $this->context, ROLENAME_ORIGINAL);
 
-        $rids = array();
+        $rids = [];
         foreach ($roles as $r) {
             if (!in_array($r->id, $contextroles)) {
                 continue;
             }
-            $mform->addElement('editor', 'config_text_'.$r->id, get_string('configcontent', 'block_rolespecifichtml', $r->localname), null, $editoroptions);
-            $mform->setType('config_text_'.$r->id, PARAM_RAW); // XSS is prevented when printing the block contents and serving files
+            $label = get_string('configcontent', 'block_rolespecifichtml', $r->localname);
+            $mform->addElement('editor', 'config_text_'.$r->id, $label, null, $editoroptions);
+            // XSS is prevented when printing the block contents and serving files.
+            $mform->setType('config_text_'.$r->id, PARAM_RAW);
             $rids[] = $r->id;
         }
 
@@ -93,10 +94,18 @@ class block_rolespecifichtml_edit_form extends block_edit_form {
 
     }
 
-    function set_data($defaults, &$files = null) {
-        global $COURSE, $DB;
+    /**
+     * Prepare the form data, with a draft file area for each content.
+     *
+     * @param object $defaults
+     * @param array $files
+     * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(PHPMD.NPathComplexity)
+     */
+    public function set_data($defaults, &$files = null) {
+        global $COURSE;
 
-        $this->context = (empty($this->block->config) || $this->block->config->context == 'course') ? context_course::instance($COURSE->id) : context_system::instance() ;
         if (empty($this->block->config) || $this->block->config->context == 'course') {
             $contextlevel = CONTEXT_COURSE;
             $context = context_course::instance($COURSE->id);
@@ -104,6 +113,7 @@ class block_rolespecifichtml_edit_form extends block_edit_form {
             $contextlevel = CONTEXT_SYSTEM;
             $context = context_system::instance();
         }
+        $this->context = $context;
 
         $contextroles = get_roles_for_contextlevels($contextlevel);
         $roles = role_fix_names(get_all_roles(), $context, ROLENAME_ORIGINAL);
@@ -111,17 +121,25 @@ class block_rolespecifichtml_edit_form extends block_edit_form {
         if (!empty($this->block->config) && is_object($this->block->config)) {
 
             // Draft file handling for all.
-            $text_all = $this->block->config->text_all;
-            $draftid_editor = file_get_submitted_draft_itemid('config_text_all');
+            $textall = $this->block->config->text_all;
+            $draftideditor = file_get_submitted_draft_itemid('config_text_all');
 
-            if (empty($text_all)) {
+            if (empty($textall)) {
                 $currenttext = '';
             } else {
-                $currenttext = $text_all;
+                $currenttext = $textall;
             }
 
-            $defaults->config_text_all['text'] = file_prepare_draft_area($draftid_editor, $this->block->context->id, 'block_rolespecifichtml', 'content', 0, array('subdirs' => true), $currenttext);
-            $defaults->config_text_all['itemid'] = $draftid_editor;
+            $defaults->config_text_all['text'] = file_prepare_draft_area(
+                $draftideditor,
+                $this->block->context->id,
+                'block_rolespecifichtml',
+                'content',
+                0,
+                ['subdirs' => true],
+                $currenttext
+            );
+            $defaults->config_text_all['itemid'] = $draftideditor;
             $defaults->config_text_all['format'] = @$this->block->config->format;
 
             if (!empty($roles)) {
@@ -132,8 +150,7 @@ class block_rolespecifichtml_edit_form extends block_edit_form {
                     // Draft file handling for each.
                     $textvar = 'text_'.$r->id;
                     $configtextvar = 'config_text_'.$r->id;
-                    // $text_0 = @$this->block->config->$textvar;
-                    $draftid_editor = file_get_submitted_draft_itemid($configtextvar);
+                    $draftideditor = file_get_submitted_draft_itemid($configtextvar);
 
                     if (empty($this->block->config->$textvar)) {
                         $currenttext = '';
@@ -141,13 +158,14 @@ class block_rolespecifichtml_edit_form extends block_edit_form {
                         $currenttext = $this->block->config->$textvar;
                     }
 
-                    $defaults->{$configtextvar}['text'] = file_prepare_draft_area($draftid_editor, $this->block->context->id, 'block_rolespecifichtml', 'content', 0, array('subdirs' => true), $currenttext);
-                    $defaults->{$configtextvar}['itemid'] = $draftid_editor;
+                    $defaults->{$configtextvar}['text'] = file_prepare_draft_area($draftideditor, $this->block->context->id,
+                            'block_rolespecifichtml', 'specific', $r->id, ['subdirs' => true], $currenttext);
+                    $defaults->{$configtextvar}['itemid'] = $draftideditor;
                     $defaults->{$configtextvar}['format'] = @$this->block->config->format;
                 }
             }
         } else {
-            $text_all = '';
+            $textall = '';
             if (!empty($roles)) {
                 foreach ($roles as $r) {
                     $textvar = 'text_'.$r->id;
@@ -164,7 +182,7 @@ class block_rolespecifichtml_edit_form extends block_edit_form {
             unset($this->block->config->title);
         }
 
-        // Have to delete text here, otherwise parent::set_data will empty content of editor
+        // Have to delete text here, otherwise parent::set_data will empty content of editor.
         unset($this->block->config->text_all);
         if (!empty($roles)) {
             foreach ($roles as $r) {
@@ -174,11 +192,11 @@ class block_rolespecifichtml_edit_form extends block_edit_form {
         }
         parent::set_data($defaults, $files);
 
-        // Restore $text
+        // Restore $text.
         if (!isset($this->block->config)) {
             $this->block->config = new StdClass();
         }
-        $this->block->config->text_all = $text_all;
+        $this->block->config->text_all = $textall;
         if (!empty($roles)) {
             foreach ($roles as $r) {
                 $textvar = 'text_'.$r->id;

@@ -19,8 +19,9 @@
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
 /**
+ * Restore rolespecifichtml block task of the block_rolespecifichtml plugin.
+ *
  * @package     block_rolespecifichtml
- * @category    blocks
  * @subpackage  backup-moodle2
  * @copyright 2003 onwards Eloy Lafuente (stronk7) {@link http://stronk7.com}
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -34,25 +35,47 @@
  */
 class restore_rolespecifichtml_block_task extends restore_block_task {
 
+    /**
+     * Define my settings.
+     */
     protected function define_my_settings() {
     }
 
+    /**
+     * Define my steps.
+     */
     protected function define_my_steps() {
     }
 
+    /**
+     * Get fileareas.
+     * @return array
+     */
     public function get_fileareas() {
-        return array(); // No associated fileareas.
+        return ['content', 'specific'];
     }
 
+    /**
+     * Get configdata encoded attributes.
+     * @return array
+     */
     public function get_configdata_encoded_attributes() {
-        return array(); // We need to encode some attrs in configdata.
+        return []; // We need to encode some attrs in configdata.
     }
 
-    static public function define_decode_contents() {
-        return array();
+    /**
+     * Define decode contents.
+     * @return array
+     */
+    public static function define_decode_contents() {
+        return [];
     }
 
-    static public function define_decode_rules() {
-        return array();
+    /**
+     * Define decode rules.
+     * @return array
+     */
+    public static function define_decode_rules() {
+        return [];
     }
 }

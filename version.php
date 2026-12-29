@@ -18,7 +18,6 @@
  * Version details
  *
  * @package    block_rolespecifichtml
- * @category   blocks
  * @copyright  2013 Valery Fremaux (valery.fremaux@gmail.com)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -37,4 +36,4 @@ $plugin->release = '4.5.0 (build 2025042900)';
 $plugin->supported = [403, 405];
 
 // Non moodle attributes.
-$plugin->codeincrement = '4.5.0001';
+$plugin->codeincrement = '4.5.0003';

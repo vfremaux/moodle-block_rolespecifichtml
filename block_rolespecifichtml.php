@@ -19,38 +19,65 @@ defined('MOODLE_INTERNAL') || die();
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
 
 /**
+ * Main class of the block_rolespecifichtml plugin.
+ *
  * @package   block_rolespecifichtml
- * @category  blocks
  * @author    Valery Fremaux (valery.fremaux@gmail.com)
+ * @copyright 2012 Valery Fremaux (valery.fremaux@gmail.com)
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 require_once($CFG->dirroot.'/lib/filelib.php');
 
+/**
+ * Block rolespecifichtml class.
+ * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+ */
 class block_rolespecifichtml extends block_base {
 
+    /**
+     * Standard initialization.
+     */
     public function init() {
         $this->title = get_string('pluginname', 'block_rolespecifichtml');
     }
 
+    /**
+     * Where the block can be added.
+     * @return array
+     */
     public function applicable_formats() {
-        return array('all' => true, 'admin' => false, 'my' => false);
+        return ['all' => true, 'admin' => false, 'my' => false];
     }
 
+    /**
+     * Instance specialization.
+     */
     public function specialization() {
-        $this->title = isset($this->config->title) ? format_string($this->config->title) : format_string(get_string('newhtmlblock', 'block_rolespecifichtml'));
+        $title = isset($this->config->title) ? $this->config->title : get_string('newhtmlblock', 'block_rolespecifichtml');
+        $this->title = format_string($title);
     }
 
+    /**
+     * Tells if several instances are allowed on a page.
+     * @return bool
+     */
     public function instance_allow_multiple() {
         return true;
     }
 
+    /**
+     * Block content.
+     * @return mixed
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(PHPMD.NPathComplexity)
+     */
     public function get_content() {
-        global $COURSE, $CFG, $USER;
 
-        if ($this->content !== NULL) {
+        if ($this->content !== null) {
             return $this->content;
         }
 
@@ -67,7 +94,7 @@ class block_rolespecifichtml extends block_base {
         if (@$this->config->display == 'highest') {
             $highest = $this->get_highest_role();
             if ($highest) {
-                $roleids = array($highest);
+                $roleids = [$highest];
             }
         } else {
             $roleids = $this->get_user_roles();
@@ -81,7 +108,14 @@ class block_rolespecifichtml extends block_base {
             $this->config = new StdClass();
         }
 
-        $this->config->$tk = file_rewrite_pluginfile_urls(@$this->config->$tk, 'pluginfile.php', $this->context->id, 'block_rolespecifichtml', 'content', null);
+        $this->config->$tk = file_rewrite_pluginfile_urls(
+            @$this->config->$tk,
+            'pluginfile.php',
+            $this->context->id,
+            'block_rolespecifichtml',
+            'content',
+            null
+        );
         if (is_array($this->config->$tk)) {
             $arr = $this->config->$tk;
             $this->content->text .= !empty($arr['text']) ? format_text($arr['text'], $arr['format'], $filteropt) : '';
@@ -92,12 +126,15 @@ class block_rolespecifichtml extends block_base {
         if (!empty($roleids)) {
             foreach ($roleids as $roleid) {
                 $tk = "text_$roleid";
-                $this->config->$tk = file_rewrite_pluginfile_urls(@$this->config->$tk, 'pluginfile.php', $this->context->id, 'block_rolespecifichtml', 'content', null);
+                $this->config->$tk = file_rewrite_pluginfile_urls(@$this->config->$tk, 'pluginfile.php',
+                        $this->context->id, 'block_rolespecifichtml', 'specific', $roleid);
                 if (is_array($this->config->$tk)) {
                     $arr = $this->config->$tk;
                     $this->content->text .= !empty($arr['text']) ? format_text($arr['text'], $arr['format'], $filteropt) : '';
                 } else {
-                    $this->content->text .= !empty($this->config->$tk) ? format_text($this->config->$tk, FORMAT_HTML, $filteropt) : '';
+                    if (!empty($this->config->$tk)) {
+                        $this->content->text .= format_text($this->config->$tk, FORMAT_HTML, $filteropt);
+                    }
                 }
             }
         }
@@ -105,7 +142,9 @@ class block_rolespecifichtml extends block_base {
 
         unset($filteropt); // Memory footprint.
 
-        if (empty($this->content->text)) $this->content->text = '&nbsp;';
+        if (empty($this->content->text)) {
+            $this->content->text = '&nbsp;';
+        }
 
         return $this->content;
     }
@@ -114,13 +153,20 @@ class block_rolespecifichtml extends block_base {
      * Serialize and store config data
      */
     public function instance_config_save($data, $nolongerused = false) {
-        global $DB, $COURSE, $USER;
 
         $context = context::instance_by_id($this->instance->parentcontextid);
 
         $config = clone($data);
         // Move embedded files into a proper filearea and adjust HTML links to match.
-        $config->text_all = file_save_draft_area_files($data->text_all['itemid'], $this->context->id, 'block_rolespecificthtml', 'content', 0, array('subdirs' => true), $data->text_all['text']);
+        $config->text_all = file_save_draft_area_files(
+            $data->text_all['itemid'],
+            $this->context->id,
+            'block_rolespecifichtml',
+            'content',
+            0,
+            ['subdirs' => true],
+            $data->text_all['text']
+        );
         $config->format_all = $data->text_all['format'];
 
         if (!$context) {
@@ -134,21 +180,33 @@ class block_rolespecifichtml extends block_base {
             foreach (array_values($roles) as $rid) {
                 $tk = 'text_'.$rid;
                 $fk = 'format_'.$rid;
-                $config->{$tk} = file_save_draft_area_files(@$data->{$tk}['itemid'], $this->context->id, 'block_rolespecificthtml', 'content', 0, array('subdirs' => true), @$data->{$tk}['text']);
-                $config->{$fk} = @$data->{$tk}['format'];
+                if (!isset($data->{$tk}['itemid'])) {
+                    // No editor for this role in the form.
+                    continue;
+                }
+                $config->{$tk} = file_save_draft_area_files($data->{$tk}['itemid'], $this->context->id,
+                        'block_rolespecifichtml', 'specific', $rid, ['subdirs' => true], $data->{$tk}['text']);
+                $config->{$fk} = $data->{$tk}['format'];
             }
         }
 
         parent::instance_config_save($config, $nolongerused);
     }
 
+    /**
+     * Instance delete.
+     * @return bool
+     */
     public function instance_delete() {
-        global $DB;
         $fs = get_file_storage();
         $fs->delete_area_files($this->context->id, 'block_rolespecifichtml');
         return true;
     }
 
+    /**
+     * Content is trusted.
+     * @return bool
+     */
     public function content_is_trusted() {
         global $SCRIPT;
 
@@ -184,6 +242,10 @@ class block_rolespecifichtml extends block_base {
 
     /*
      * Hide the title bar when none set..
+     */
+    /**
+     * Hide header.
+     * @return mixed
      */
     public function hide_header() {
         return empty($this->config->title);
@@ -223,9 +285,9 @@ class block_rolespecifichtml extends block_base {
         }
         $roles = get_user_roles($context, $USER->id, false);
 
-        $roleids = array();
+        $roleids = [];
         if (!empty($roles)) {
-            foreach($roles as $r) {
+            foreach ($roles as $r) {
                 $roleids[] = $r->roleid;
             }
             return $roleids;

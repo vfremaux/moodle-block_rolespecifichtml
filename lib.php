@@ -22,13 +22,20 @@
  * Form for editing HTML block instances.
  *
  * @package   block_rolespecifichtml
- * @category  blocks
  * @copyright 2012 Valery Fremaux (valery.fremaux@gmail.com)
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-function block_rolespecifichtml_pluginfile($course, $birecord_or_cm, $context, $filearea, $args, $forcedownload) {
-    global $SCRIPT;
+/**
+ * Block rolespecifichtml pluginfile.
+ * @param object $course
+ * @param mixed $birecordorcm
+ * @param string $context
+ * @param mixed $filearea
+ * @param array $args
+ * @param mixed $forcedownload
+ */
+function block_rolespecifichtml_pluginfile($course, $birecordorcm, $context, $filearea, $args, $forcedownload) {
 
     if ($context->contextlevel != CONTEXT_BLOCK) {
         send_file_not_found();
@@ -36,20 +43,23 @@ function block_rolespecifichtml_pluginfile($course, $birecord_or_cm, $context, $
 
     require_course_login($course);
 
-    if ($filearea !== 'content') {
+    if (!in_array($filearea, ['content', 'specific'])) {
         send_file_not_found();
     }
 
     $fs = get_file_storage();
 
+    // Specific contents have their own files, indexed by the id of the role (0 when there is none).
+    $itemid = ($filearea == 'specific') ? (int)array_shift($args) : 0;
     $filename = array_pop($args);
     $filepath = $args ? '/'.implode('/', $args).'/' : '/';
 
-    if (!$file = $fs->get_file($context->id, 'block_rolespecifichtml', 'content', 0, $filepath, $filename) or $file->is_directory()) {
+    $file = $fs->get_file($context->id, 'block_rolespecifichtml', $filearea, $itemid, $filepath, $filename);
+    if (!$file || $file->is_directory()) {
         send_file_not_found();
     }
 
-    if ($parentcontext = context::instance_by_id($birecord_or_cm->parentcontextid)) {
+    if ($parentcontext = context::instance_by_id($birecordorcm->parentcontextid)) {
         if ($parentcontext->contextlevel == CONTEXT_USER) {
             /*
              * force download on all personal pages including /my/
@@ -62,8 +72,8 @@ function block_rolespecifichtml_pluginfile($course, $birecord_or_cm, $context, $
         $forcedownload = true;
     }
 
-    session_get_instance()->write_close();
-    send_stored_file($file, 60*60, 0, $forcedownload);
+    \core\session\manager::write_close();
+    send_stored_file($file, 60 * 60, 0, $forcedownload);
 }
 
 /**
@@ -75,34 +85,20 @@ function block_rolespecifichtml_pluginfile($course, $birecord_or_cm, $context, $
 function block_rolespecifichtml_global_db_replace($search, $replace) {
     global $DB;
 
-    $instances = $DB->get_recordset('block_instances', array('blockname' => 'rolespecifichtml'));
+    $instances = $DB->get_recordset('block_instances', ['blockname' => 'rolespecifichtml']);
     foreach ($instances as $instance) {
-        // TODO: intentionally hardcoded until MDL-26800 is fixed
-        $config = unserialize(base64_decode($instance->configdata));
+        // TODO: intentionally hardcoded until MDL-26800 is fixed.
+        $config = unserialize_object(base64_decode($instance->configdata));
         $commit = false;
-        if (isset($config->text_all) and is_string($config->text_all)) {
-            $commit = true;
-            $config->text_all = str_replace($search, $replace, $config->text_all);
-        }
-
-        if (isset($config->text_0) and is_string($config->text_0)) {
-            $commit = true;
-            $config->text_0 = str_replace($search, $replace, $config->text_0);
-        }
-
-        $groups = groups_get_all_groups($instance->courseid);
-        if (!empty($groups)) {
-            foreach ($groups as $g) {
-                $textvar = 'text_'.$g->id;
-                if (isset($config->{$textvar}) and is_string($config->{$textvar})) {
-                    $commit = true;
-                    $config->{$textvar} = str_replace($search, $replace, $config->{$textvar});
-                }
+        foreach (get_object_vars($config) as $key => $value) {
+            if (preg_match('/^text_(all|\d+)$/', $key) && is_string($value)) {
+                $commit = true;
+                $config->{$key} = str_replace($search, $replace, $value);
             }
         }
 
         if ($commit) {
-            $DB->set_field('block_instances', 'configdata', base64_encode(serialize($config)), array('id' => $instance->id));
+            $DB->set_field('block_instances', 'configdata', base64_encode(serialize($config)), ['id' => $instance->id]);
         }
     }
     $instances->close();

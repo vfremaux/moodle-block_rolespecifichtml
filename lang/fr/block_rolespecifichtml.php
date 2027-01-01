@@ -43,4 +43,3 @@ $string['rolespecifichtml:addinstance'] = 'Peut ajouter une instance';
 $string['showallmatches'] = 'tous les rôles endossés';
 $string['showhighest'] = 'le rôle le plus haut seulement';
 $string['system'] = 'Système';
-

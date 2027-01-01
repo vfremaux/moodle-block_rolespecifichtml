@@ -37,7 +37,6 @@ require_once($CFG->dirroot.'/lib/filelib.php');
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
 class block_rolespecifichtml extends block_base {
-
     /**
      * Standard initialization.
      */
@@ -81,14 +80,14 @@ class block_rolespecifichtml extends block_base {
             return $this->content;
         }
 
-        $filteropt = new stdClass;
+        $filteropt = new stdClass();
         $filteropt->overflowdiv = true;
         if ($this->content_is_trusted()) {
             // Fancy html allowed only on course, category and system blocks.
             $filteropt->noclean = true;
         }
 
-        $this->content = new stdClass;
+        $this->content = new stdClass();
 
         $roleids = null;
         if (@$this->config->display == 'highest') {
@@ -100,7 +99,7 @@ class block_rolespecifichtml extends block_base {
             $roleids = $this->get_user_roles();
         }
 
-        $this->content = new stdClass;
+        $this->content = new stdClass();
         $this->content->text = '';
 
         $tk = "text_all";
@@ -126,8 +125,14 @@ class block_rolespecifichtml extends block_base {
         if (!empty($roleids)) {
             foreach ($roleids as $roleid) {
                 $tk = "text_$roleid";
-                $this->config->$tk = file_rewrite_pluginfile_urls(@$this->config->$tk, 'pluginfile.php',
-                        $this->context->id, 'block_rolespecifichtml', 'specific', $roleid);
+                $this->config->$tk = file_rewrite_pluginfile_urls(
+                    @$this->config->$tk,
+                    'pluginfile.php',
+                    $this->context->id,
+                    'block_rolespecifichtml',
+                    'specific',
+                    $roleid
+                );
                 if (is_array($this->config->$tk)) {
                     $arr = $this->config->$tk;
                     $this->content->text .= !empty($arr['text']) ? format_text($arr['text'], $arr['format'], $filteropt) : '';
@@ -184,8 +189,15 @@ class block_rolespecifichtml extends block_base {
                     // No editor for this role in the form.
                     continue;
                 }
-                $config->{$tk} = file_save_draft_area_files($data->{$tk}['itemid'], $this->context->id,
-                        'block_rolespecifichtml', 'specific', $rid, ['subdirs' => true], $data->{$tk}['text']);
+                $config->{$tk} = file_save_draft_area_files(
+                    $data->{$tk}['itemid'],
+                    $this->context->id,
+                    'block_rolespecifichtml',
+                    'specific',
+                    $rid,
+                    ['subdirs' => true],
+                    $data->{$tk}['text']
+                );
                 $config->{$fk} = $data->{$tk}['format'];
             }
         }

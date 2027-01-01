@@ -34,7 +34,6 @@
  * TODO: Finish phpdocs
  */
 class backup_rolespecifichtml_block_task extends backup_block_task {
-
     /**
      * Define my settings.
      */
@@ -73,4 +72,3 @@ class backup_rolespecifichtml_block_task extends backup_block_task {
         return $content; // No special encoding of links.
     }
 }
-

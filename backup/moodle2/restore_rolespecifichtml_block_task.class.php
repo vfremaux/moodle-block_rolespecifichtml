@@ -34,7 +34,6 @@
  * TODO: Finish phpdocs
  */
 class restore_rolespecifichtml_block_task extends restore_block_task {
-
     /**
      * Define my settings.
      */

@@ -32,7 +32,6 @@
  * Block rolespecifichtml edit form class.
  */
 class block_rolespecifichtml_edit_form extends block_edit_form {
-
     /** @var object The context of the roles. */
     public $context;
 
@@ -91,7 +90,6 @@ class block_rolespecifichtml_edit_form extends block_edit_form {
         $mform->addElement('hidden', 'config_textids');
         $mform->setType('config_textids', PARAM_TEXT);
         $mform->setDefault('config_textids', implode(',', $rids));
-
     }
 
     /**
@@ -119,7 +117,6 @@ class block_rolespecifichtml_edit_form extends block_edit_form {
         $roles = role_fix_names(get_all_roles(), $context, ROLENAME_ORIGINAL);
 
         if (!empty($this->block->config) && is_object($this->block->config)) {
-
             // Draft file handling for all.
             $textall = $this->block->config->text_all;
             $draftideditor = file_get_submitted_draft_itemid('config_text_all');
@@ -158,8 +155,15 @@ class block_rolespecifichtml_edit_form extends block_edit_form {
                         $currenttext = $this->block->config->$textvar;
                     }
 
-                    $defaults->{$configtextvar}['text'] = file_prepare_draft_area($draftideditor, $this->block->context->id,
-                            'block_rolespecifichtml', 'specific', $r->id, ['subdirs' => true], $currenttext);
+                    $defaults->{$configtextvar}['text'] = file_prepare_draft_area(
+                        $draftideditor,
+                        $this->block->context->id,
+                        'block_rolespecifichtml',
+                        'specific',
+                        $r->id,
+                        ['subdirs' => true],
+                        $currenttext
+                    );
                     $defaults->{$configtextvar}['itemid'] = $draftideditor;
                     $defaults->{$configtextvar}['format'] = @$this->block->config->format;
                 }
@@ -208,6 +212,5 @@ class block_rolespecifichtml_edit_form extends block_edit_form {
             // Reset the preserved title.
             $this->block->config->title = $title;
         }
-
     }
 }

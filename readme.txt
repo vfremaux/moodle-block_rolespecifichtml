@@ -37,3 +37,8 @@ The embedded files are now included in the course backups, and restored with the
 
 Coding style: phpcs and phpmd fixes (docblocks, short arrays, language strings order, unused variables...). No
 functional change.
+
+=============== 2025042900 (X.X.0004) :
+
+Coding style: multi-line calls, class braces, control structures and switch cases now follow the PSR12 rules. No
+functional change.
